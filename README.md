@@ -2,7 +2,7 @@
 
 ## About
 
-The T-Tree v3.1 is an all-in-one interface for T-Sticks that automatically manages patches, networking, and configuration. It was designed at the [Input Devices and Music Interaction Laboratory (IDMIL)](https://idmil.org) at McGill University in the fall of 2026.
+The T-Tree v3.1 is an all-in-one interface for [T-Sticks](https://www.idmil.org/project/the-t-stick/) that automatically manages patches, networking, and configuration. It was designed at the [Input Devices and Music Interaction Laboratory (IDMIL)](https://idmil.org) at McGill University in the fall of 2026.
 
 The [original T-Tree v1 and v2 projects](https://www.idmil.org/project/t-tree/), designed by Linnea Kirby and Paul Buser, were designed with a similar goal in mind and used a PVC tree as an art installation. This project attempts to separate the functional features of the tree from its art installation, making it have greater general purpose for portable T-Stick deployments. It is also designed to address the particularly complex T-Stick connection process by automating it for the user over USB.
 
