@@ -28,7 +28,7 @@ The resulting binaries are located in `Builds/T-Tree-v3-1_artefacts`.
 
 ### Basic Use
 
-The T-Tree v3.1 interface creates a WiFi access point on boot. When the T-Tree v3.1 app launches at startup, it sets the config it uses to point to this access point. Thus, any T-Sticks configured using the app will send OSC data to the interface over the specified port (default 8000).
+The T-Tree v3.1 interface creates a WiFi access point on boot (SSID "ttree3"). When the T-Tree v3.1 app launches at startup, it sets the config it uses to point to this access point. Thus, any T-Sticks configured using the app will send OSC data to the interface over the specified port (default 8000).
 
 To connect a T-Stick:
 
