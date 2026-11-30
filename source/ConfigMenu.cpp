@@ -13,6 +13,11 @@ using std::placeholders::_1;
 ConfigMenu::ConfigMenu(PluginEditor& editor, DefaultMenu& defaultMenu) :
     editor(editor),
     defaultMenu(defaultMenu),
+    incrementPortsToggle(std::make_unique<MenuToggle>(
+        "Increment the port on successful config", 
+        [this](){ shouldIncrementPorts = !shouldIncrementPorts; }, 
+        true
+    )),
     backButton(std::make_unique<MenuButton>("> Back", [this](){ backButtonTask(); }))
 {
     fs::path binaryLocation = fs::current_path();
@@ -34,23 +39,24 @@ ConfigMenu::ConfigMenu(PluginEditor& editor, DefaultMenu& defaultMenu) :
         }
     };
 
-    configTextEntries.push_back(std::move(std::make_unique<MenuTextEntry>(
+    configTextEntries.push_back(std::make_unique<MenuTextEntry>(
         "SSID", std::bind(updateJson, _1, "wifiSSID"), "ssid", (config.contains("wifiSSID") ? config["wifiSSID"] : "")
-    )));
-    configTextEntries.push_back(std::move(std::make_unique<MenuTextEntry>(
+    ));
+    configTextEntries.push_back(std::make_unique<MenuTextEntry>(
         "Password", std::bind(updateJson, _1, "wifiPSK"), "password", (config.contains("wifiPSK") ? config["wifiPSK"] : "")
-    )));
-    configTextEntries.push_back(std::move(std::make_unique<MenuTextEntry>(
+    ));
+    configTextEntries.push_back(std::make_unique<MenuTextEntry>(
         "Destination IP", std::bind(updateJson, _1, "oscIP1"), "192.168.1.2", (config.contains("oscIP1") ? config["oscIP1"] : "")
-    )));
-    configTextEntries.push_back(std::move(std::make_unique<MenuTextEntry>(
+    ));
+    configTextEntries.push_back(std::make_unique<MenuTextEntry>(
         "Destination Port", std::bind(updateJson, _1, "oscPORT1", true), "8000", (config.contains("oscPORT1") ? std::to_string(config["oscPORT1"].get<unsigned>()) : "")
-    )));
+    ));
 
     for (auto& configTextEntry : configTextEntries) {
         addAndMakeVisible(*configTextEntry);
     }
 
+    addAndMakeVisible(*incrementPortsToggle);
     addAndMakeVisible(*backButton);
 }
 
@@ -64,9 +70,22 @@ void ConfigMenu::resized() {
         configTextEntry->setBounds(20, 20 + 60 * i, getWidth() - 40, 50);
         i++;
     }
+
+    incrementPortsToggle->setBounds(20, 30 + 60 * configTextEntries.size(), getWidth() - 40, 30);
     backButton->setBounds(20, getHeight() - 70, getWidth() - 40, 50);
 }
 
-void ConfigMenu::paint(juce::Graphics& g) {
-    // nothing
+bool ConfigMenu::isConfigSet() {
+    for (auto& configTextEntry : configTextEntries) {
+        if (configTextEntry->getEntryText().empty()) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+void ConfigMenu::incrementPort() {
+    int currentPort = std::stoi(configTextEntries[3]->getEntryText());
+    configTextEntries[3]->setEntryText(std::to_string(currentPort++));
 }

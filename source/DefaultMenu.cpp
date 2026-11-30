@@ -7,10 +7,15 @@ DefaultMenu::DefaultMenu(PluginEditor& editor, ConfigMenu& configMenu) :
     editor(editor),
     configMenu(configMenu),
     scanButton(std::make_unique<MenuButton>("> Scan", [this](){ scanTask(); })),
-    editConfigButton(std::make_unique<MenuButton>("> Edit Config", [this]() { editConfigTask(); }))
+    editConfigButton(std::make_unique<MenuButton>("> Edit Config", [this](){ editConfigTask(); }))
 {
     addAndMakeVisible(*scanButton);
     addAndMakeVisible(*editConfigButton);
+
+#ifdef RASPBERRY_PI
+    launchPdButton = std::move(std::make_unique<MenuButton>("> Launch Pure Data", [this](){ pdProcess.start("pd"); }));
+    addAndMakeVisible(*launchPdButton);
+#endif
 }
 
 void DefaultMenu::configureTask(const std::string& name) {
@@ -44,40 +49,65 @@ void DefaultMenu::configureTask(const std::string& name) {
 
     // Main configuration thread
     juce::Thread::launch([this, info, progress](){
-        info->isConfiguring = true;
-        PuaraAPI::SerialManager::ChangeConfigResult res = PuaraAPI::SerialManager::changeConfig(info->port, configMenu.getConfig(), progress.get());
-
-        {
-            juce::MessageManagerLock mmLock;
-
-            switch (res) {
-                case PuaraAPI::SerialManager::ChangeConfigResult::SUCCESS: {
-                    info->configButton->setText("> Configured " + info->name + "!");
-                    break;
-                }
-                case PuaraAPI::SerialManager::ChangeConfigResult::TIMEOUT: {
-                    info->configButton->setText("> Failed to Configure " + info->name + ": Timeout", juce::Colours::red);
-                    break;
-                }
-                case PuaraAPI::SerialManager::ChangeConfigResult::COMMAND_LENGTH_EXCEEDED: {
-                    info->configButton->setText("> Failed to Configure " + info->name + ": Command Length Exceeded", juce::Colours::red);
-                    break;
-                }
+        // config menu has blank entries: refuse to configure
+        if (!configMenu.isConfigSet()) {
+            {
+                juce::MessageManagerLock mmLock;
+                info->configButton->setText("> Failed to config " + info->name + ": Config Not Set", juce::Colours::red);
+                info->configButton->setSubText("");
+                resized();
             }
-            
-            info->configButton->setSubText("");
-            info->isConfiguring = false;
-            resized();
-        }
 
-        juce::Thread::sleep(3'000);
+            juce::Thread::sleep(3'000);
 
-        {
-            juce::MessageManagerLock mmLock;
-            tStickInfos.erase(info->name);
-            resized();
+            {
+                juce::MessageManagerLock mmLock;
+                info->configButton->setText("> Configure " + info->name);
+                info->configButton->toggleActivated();
+                resized();
+            }
         }
-    });
+        else {
+            info->isConfiguring = true;
+            PuaraAPI::SerialManager::ChangeConfigResult res = PuaraAPI::SerialManager::changeConfig(info->port, configMenu.getConfig(), progress.get());
+
+            {
+                juce::MessageManagerLock mmLock;
+
+                switch (res) {
+                    case PuaraAPI::SerialManager::ChangeConfigResult::SUCCESS: {
+                        info->configButton->setText("> Configured " + info->name + "!");
+
+                        if (configMenu.getShouldIncrementPorts()) {
+                            configMenu.incrementPort();
+                        }
+
+                        break;
+                    }
+                    case PuaraAPI::SerialManager::ChangeConfigResult::TIMEOUT: {
+                        info->configButton->setText("> Failed to Configure " + info->name + ": Timeout", juce::Colours::red);
+                        break;
+                    }
+                    case PuaraAPI::SerialManager::ChangeConfigResult::COMMAND_LENGTH_EXCEEDED: {
+                        info->configButton->setText("> Failed to Configure " + info->name + ": Command Length Exceeded", juce::Colours::red);
+                        break;
+                    }
+                }
+                
+                info->configButton->setSubText("");
+                info->isConfiguring = false;
+                resized();
+            }
+
+            juce::Thread::sleep(3'000);
+
+            {
+                juce::MessageManagerLock mmLock;
+                tStickInfos.erase(info->name);
+                resized();
+            }
+        }
+    }); 
 }
 
 void DefaultMenu::scanTask() {
@@ -139,6 +169,10 @@ void DefaultMenu::resized() {
         v->configButton->setBounds(20, 20 + 60 * i, getWidth() - 40, 50);
         i++;
     }
+
+#ifdef RASPBERRY_PI
+    launchPdButton->setBounds(20, getHeight() - 70, getWidth() - 40, 50);
+#endif
 }
 
 void DefaultMenu::paint(juce::Graphics& g) {

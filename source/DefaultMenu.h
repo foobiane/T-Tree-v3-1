@@ -37,6 +37,11 @@ private:
     std::unique_ptr<MenuButton> scanButton;
     std::unique_ptr<MenuButton> editConfigButton;
 
+#ifdef RASPBERRY_PI
+    std::unique_ptr<MenuButton> launchPdButton;
+    juce::ChildProcess pdProcess;
+#endif
+
     /**
      * Task that runs when the "> Configure TStick_XXX" button is pressed
      * @param name The name of the T-Stick we are configuring

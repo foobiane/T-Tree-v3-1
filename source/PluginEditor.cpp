@@ -22,6 +22,8 @@ PluginEditor::PluginEditor(PluginProcessor& p) :
     auto monitorArea = getParentMonitorArea();
     setSize(monitorArea.getWidth(), monitorArea.getHeight() - 50);
 
+    getLookAndFeel().setDefaultSansSerifTypeface(juce::Font::getDefaultTypefaceForFont(APP_FONT));
+
     // setOpaque(false);
     // addToDesktop(0);
     // juce::Desktop::getInstance().setKioskModeComponent(this, false);

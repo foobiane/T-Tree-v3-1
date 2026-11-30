@@ -1,5 +1,7 @@
 #include "MenuButton.h"
 
+unsigned long long MenuButton::id = 0;
+
 MenuButton::MenuButton(const std::string& text, const std::function<void()>& onClick) :
     juce::Button("MenuButton-" + std::to_string(id)),
     text(text)

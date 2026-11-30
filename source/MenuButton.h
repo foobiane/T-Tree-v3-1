@@ -4,8 +4,6 @@
 
 #include "Globals.h"
 
-static unsigned long long id = 0; 
-
 class MenuButton : public juce::Button {
 public:
     MenuButton(const std::string& text, const std::function<void()>& onClick);
@@ -21,4 +19,6 @@ private:
     std::string text;
     std::string subText;
     bool activated = true;
+    
+    static unsigned long long id; 
 };

@@ -3,6 +3,7 @@
 #include "Menu.h"
 #include "MenuButton.h"
 #include "MenuTextEntry.h"
+#include "MenuToggle.h"
 
 #include <SerialManager.h>
 
@@ -14,7 +15,11 @@ public:
     ConfigMenu(PluginEditor& editor, DefaultMenu& defaultMenu);
 
     virtual void resized();
-    virtual void paint(juce::Graphics& g);
+    virtual void paint(juce::Graphics& g) { };
+
+    bool isConfigSet();
+    bool getShouldIncrementPorts() { return shouldIncrementPorts; }
+    void incrementPort();
 
     json getConfig() { return config; }
 private:
@@ -22,9 +27,11 @@ private:
     DefaultMenu& defaultMenu;
 
     std::vector<std::unique_ptr<MenuTextEntry>> configTextEntries;
+    std::unique_ptr<MenuToggle> incrementPortsToggle;
     std::unique_ptr<MenuButton> backButton;
 
     void backButtonTask();
 
+    bool shouldIncrementPorts = true;
     json config;
 };
