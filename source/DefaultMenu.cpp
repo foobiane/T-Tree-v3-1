@@ -15,7 +15,7 @@ DefaultMenu::DefaultMenu(PluginEditor& editor, ConfigMenu& configMenu) :
 #ifdef RASPBERRY_PI
     launchPdButton = std::move(std::make_unique<MenuButton>("> Launch Pure Data", [this](){ 
         if (!pdProcess.isRunning()) {
-            pdProcess.start("pd -pa -r 44100 -blocksize 512"); 
+            pdProcess.start("pd -pa -r 44100 -audiobuf 350 -blocksize 1024"); 
         }
     }));
     addAndMakeVisible(*launchPdButton);
