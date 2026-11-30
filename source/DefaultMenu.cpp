@@ -13,7 +13,11 @@ DefaultMenu::DefaultMenu(PluginEditor& editor, ConfigMenu& configMenu) :
     addAndMakeVisible(*editConfigButton);
 
 #ifdef RASPBERRY_PI
-    launchPdButton = std::move(std::make_unique<MenuButton>("> Launch Pure Data", [this](){ pdProcess.start("pd"); }));
+    launchPdButton = std::move(std::make_unique<MenuButton>("> Launch Pure Data", [this](){ 
+        if (!pdProcess.isRunning()) {
+            pdProcess.start("pw-jack pd -jack"); 
+        }
+    }));
     addAndMakeVisible(*launchPdButton);
 #endif
 }
